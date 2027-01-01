@@ -12,10 +12,6 @@ if ($pythonCommand) { $Python = $pythonCommand.Source }
 if (-not (Test-Path -LiteralPath $Python)) { throw "Python not found: $Python" }
 
 if (-not $Iscc) {
-    $isccCommand = Get-Command ISCC.exe -ErrorAction SilentlyContinue
-    if ($isccCommand) { $Iscc = $isccCommand.Source }
-}
-if (-not $Iscc) {
     $candidates = @(
         "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
         "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
@@ -24,6 +20,10 @@ if (-not $Iscc) {
         'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
     )
     $Iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+}
+if (-not $Iscc) {
+    $isccCommand = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if ($isccCommand) { $Iscc = $isccCommand.Source }
 }
 if (-not $Iscc -or -not (Test-Path -LiteralPath $Iscc)) { throw 'Inno Setup compiler not found; install Inno Setup 6/7 or pass -Iscc.' }
 
