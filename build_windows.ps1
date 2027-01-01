@@ -20,6 +20,7 @@ if (-not $Iscc) {
         "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
         "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
         'C:\Program Files\Inno Setup 7\ISCC.exe',
+        'C:\Program Files (x86)\Inno Setup 7\ISCC.exe',
         'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
     )
     $Iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
