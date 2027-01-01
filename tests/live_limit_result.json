@@ -1,7 +1,7 @@
 {
   "target": "192.0.2.45",
   "iface": "<redacted>",
-  "iface_brief": "无线 Wi-Fi / 5GHz / 802.11ax / 设备与 SSID 已脱敏",
+  "iface_brief": "无线网络（设备与 SSID 已脱敏）",
   "gateway": "192.0.2.1",
   "gateway_mac": "02:00:00:00:00:01",
   "local_ip": "192.0.2.9",

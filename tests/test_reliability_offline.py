@@ -1,3 +1,9 @@
+# ==========================================================================
+# 【免责声明】本项目仅限在拥有或已获明确授权的网络和设备上使用。
+# 在适用法律允许的最大范围内，安装、使用本软件、本项目源代码或衍生作品所产生的
+# 一切风险、损失与后果，均由使用者自行承担，与本项目作者、贡献者、维护者及
+# 分发者无关。完整条款见 LICENSE-EULA.txt 与 DISCLAIMER.md。
+# ==========================================================================
 """Offline regression tests for the reliability/performance refactor.
 
 Run:
@@ -126,9 +132,9 @@ class FoundationTests(unittest.TestCase):
                     parse_bitrate(bad)
 
     def test_mac_helpers_are_canonical(self):
-        self.assertEqual(net_mod.normalize_mac('3E-4F-AF-A8-E9-1C'), '3e4fafa8e91c')
-        self.assertEqual(net_mod.eui64_link_local('3e:4f:af:a8:e9:1c'), 'fe80::3c4f:afff:fea8:e91c')
-        self.assertEqual(hosts_mod.eui64_link_local('3e:4f:af:a8:e9:1c'), 'fe80::3c4f:afff:fea8:e91c')
+        self.assertEqual(net_mod.normalize_mac('02-00-00-00-00-AA'), '0200000000aa')
+        self.assertEqual(net_mod.eui64_link_local('02:00:00:00:00:aa'), 'fe80::ff:fe00:aa')
+        self.assertEqual(hosts_mod.eui64_link_local('02:00:00:00:00:aa'), 'fe80::ff:fe00:aa')
         self.assertIsNone(net_mod.eui64_link_local('not-a-mac'))
         self.assertEqual(mac_to_bytes('CC:CC:CC:CC:CC:01'), _mac_bytes(HOST_MAC))
         with self.assertRaises(ValueError):

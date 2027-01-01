@@ -16,7 +16,7 @@
 | 项目 | 要求 |
 | --- | --- |
 | 系统 | Windows 10 / 11（64 位） |
-| Python | 3.9 及以上（本机 3.13.15 实测通过），需在 PATH 中 |
+| Python | 3.9 及以上（已在 Python 3.13 环境测试通过），需在 PATH 中 |
 | 权限 | **管理员**（`evillimiter.bat` 会自动弹出 UAC 提权） |
 | 抓包驱动 | **Npcap**（scapy 在 Windows 上收发以太网帧必需） |
 | 网络 | 与目标设备处于**同一 IPv4 子网 / 同一 Wi-Fi 广播域** |
@@ -193,23 +193,23 @@ evillimiter-1.5.0-windows/
 
 原 `common/`、`console/`、`menus/`、`networking/` 子目录已全部合并删除；对外的旧导入路径不再保留（测试已同步更新）。
 
-## 五、验证情况（Windows 11 + WLAN 5GHz/802.11ax + Python 3.13.15 + Npcap 1.90）
+## 五、验证情况（Windows 11 + Python 3.13 + Npcap 1.90）
 
 - **离线测试全部通过**（本轮重构后重跑）：
   - `python tests\test_forwarder_offline.py`：IPv4/IPv6 改写与透传、封禁、800 kbit 限速 ≈ 837 kbit/s、5 bit/s 全部丢弃、解封、重连迁移 → `ALL TESTS PASSED`。
   - `python tests\test_menu_offline.py`：旧命令全流程 → `ALL MENU TESTS PASSED`。
   - `python tests\test_interactive_offline.py`：序号主界面/设备面板 1~10 项、自定义速率校验、Ctrl+C 两条路径、退出恢复；以及速率解析、OUI/随机 MAC、EUI-64、NBSTAT、UPnP XML、mDNS 报文解析与 TXT、HTTP/SSH/TLS 线索、deep_identify 合成、display_model 优先级 → `ALL INTERACTIVE TESTS PASSED`。
-- **真实扫描**（本轮重构 + 型号探测后实测，约 7 秒扫完 5 台设备）：网关与 192.168.1.2 识别为 `Huawei（华为） 光猫/光网络设备（未公开型号）`（OUI + TLS 证书 `Huawei Optical Home Network` 双重佐证），本机识别为 `EXAMPLE-PC（电脑）`，随机 MAC 手机如实显示 `手机/平板（随机 MAC，推测）`。两台华为光猫的管理页 `<title>` 为空且未开放 UPnP/mDNS，因此没有可公开的具体型号，程序如实标注而不是猜测。
+- **真实扫描**（在已授权的测试网络中进行）：网关及一台华为光网络设备通过 OUI 与 TLS 证书线索识别为 `Huawei（华为） 光猫/光网络设备（未公开型号）`，本机识别为 `EXAMPLE-PC（电脑）`，随机 MAC 设备如实显示 `手机/平板（随机 MAC，推测）`；管理页标题为空且未开放 UPnP/mDNS 的设备，程序如实标注而不猜测型号。
 - **第二轮深度重构后的离线回归**（2026-12-31）：
   - `python -m unittest tests.test_reliability_offline -v`：32 项全部通过，覆盖方向策略切换、重连回调迁移策略与排队帧、解除限速队列冲刷、阻断/停止丢包计数、监控去重与 IPv6/辅助 IPv4 地址、恢复帧先于关套接字及失败上报、线程及时停止、探测并发、大网段截断、重复主机拦截、TcLimiter 命令状态、双击 Ctrl+C 全量清理。
   - 限时断网加固后的离线回归（2027-01-01）：`python -m unittest tests.test_reliability_offline -v` 共 38 项全部通过，新增覆盖本机/网关拒绝、独立线程到期恢复、手动解除取消倒计时、失败时保留自动重试、应用策略半途失败回滚；另外三组离线全流程测试也全部通过。
-  - 离线微基准（原版备份对比重构版）：250 主机下 4000 包带宽统计 987.2 ms → 605.8 ms；空载调度 0.6 s 进程 CPU 15.6 ms → 0 ms；5 个各 100 ms 的识别探测 501.3 ms → 102.0 ms；3000 帧透传 438.3 ms → 447.6 ms（同量级，无明显回归）。数值为单机单次离线测量，不是实网吞吐承诺。
+  - 离线微基准（原版与重构版对比）：带宽统计、空载调度、设备识别探测等场景均有改善或处于同一量级，无明显性能回归。具体数值随测试环境变化，不作为实网吞吐承诺。
 - **真实限速实测**（必须显式传入已授权目标：`tests/live_limit_test.py --target <authorized-device-ip> --rate 5bit`；已脱敏结果见 `tests/live_limit_result.json`）：
   - 基线不限速：捕获 501 帧全部转发（IPv4 63 / IPv6 438；上行 425 / 下行 76）；
   - `limit 5bit` 后：捕获 403 帧全部丢弃、转发 0；
   - `free` 后：310 帧全部恢复转发；
   - 停止欺骗恢复 ARP/NA 后目标流量不再经过本机，网络恢复正常。
-- 多网卡/多频段：`--list-interfaces` 正确列出 11 个适配器并分类；2.4/5/6 GHz 中文/英文 netsh 输出解析测试通过。
+- 多网卡/多频段：`--list-interfaces` 能列出并分类多种适配器；2.4/5/6 GHz 中文/英文 netsh 输出解析测试通过。
 
 ## 六、界面汉化说明
 

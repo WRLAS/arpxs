@@ -1,3 +1,9 @@
+# ==========================================================================
+# 【免责声明】本项目仅限在拥有或已获明确授权的网络和设备上使用。
+# 在适用法律允许的最大范围内，安装、使用本软件、本项目源代码或衍生作品所产生的
+# 一切风险、损失与后果，均由使用者自行承担，与本项目作者、贡献者、维护者及
+# 分发者无关。完整条款见 LICENSE-EULA.txt 与 DISCLAIMER.md。
+# ==========================================================================
 """
 Offline test for the numbered (menu-driven) interactive UI and device identification:
   - auto scan on start, numbered main screen, device panel (one-key limits,
@@ -37,7 +43,7 @@ LOCAL_IP = "192.168.1.9"
 
 HOSTS_FOUND = {
     "192.168.1.50": "cc:cc:cc:cc:cc:01",
-    "192.168.1.60": "3e:4f:af:a8:e9:1c",   # locally administered (random MAC, phone-like)
+    "192.168.1.60": "02:00:00:00:00:aa",   # locally administered (random MAC, phone-like)
 }
 
 
@@ -99,9 +105,9 @@ def test_identity_helpers():
 
     vendor, rnd = hosts_mod.lookup_vendor('b8:27:eb:01:02:03')
     assert vendor.startswith('Raspberry Pi') and not rnd
-    vendor, rnd = hosts_mod.lookup_vendor('3e:4f:af:a8:e9:1c')
+    vendor, rnd = hosts_mod.lookup_vendor('02:00:00:00:00:aa')
     assert vendor == '' and rnd, "locally administered MAC should be flagged as random"
-    assert hosts_mod.eui64_link_local('3e:4f:af:a8:e9:1c') == 'fe80::3c4f:afff:fea8:e91c'
+    assert hosts_mod.eui64_link_local('02:00:00:00:00:aa') == 'fe80::ff:fe00:aa'
 
     # synthetic NBSTAT response
     name1 = b'PHONE-PC       '
@@ -115,11 +121,11 @@ def test_identity_helpers():
     assert hosts_mod.parse_nbstat_response(b'\x00' * 10) == ''
 
     # resolve_identity (deep probe disabled)
-    h = Host('192.168.1.45', '3e:4f:af:a8:e9:1c', '')
+    h = Host('192.168.1.45', '02:00:00:00:00:aa', '')
     hosts_mod.resolve_identity(h)
     assert h.mac_random is True
     assert '192' not in h.display_name() and h.display_name() != ''
-    assert 'fe80::3c4f:afff:fea8:e91c' in h.v6addrs
+    assert 'fe80::ff:fe00:aa' in h.v6addrs
     assert '手机/平板' in h.display_model()
 
     # ---- UPnP XML / model composition
@@ -189,7 +195,7 @@ def test_identity_helpers():
     try:
         hosts_mod.DEEP_PROBE = True
         hosts_mod.tls_probe = lambda ip, timeout=0.8: {}
-        h1 = Host('192.168.1.1', '04:ca:ed:e2:41:fb', '')
+        h1 = Host('192.168.1.1', '04:ca:ed:00:00:01', '')
         hosts_mod.ssdp_probe = lambda ip, timeout=0.5: {
             'model': 'TP-Link TL-WDR7650', 'name': '客厅路由器', 'manufacturer': 'TP-Link',
             'device_type': 'urn:schemas-upnp-org:device:InternetGatewayDevice:2', 'server': 'Linux/3.10'}
@@ -224,7 +230,7 @@ def test_identity_helpers():
         hosts_mod.deep_identify(h4)
         assert 'Ubuntu' in h4.model and h4.model_source == 'SSH'
 
-        h5 = Host('192.168.1.49', '3e:4f:af:a8:e9:1c', '')
+        h5 = Host('192.168.1.49', '02:00:00:00:00:aa', '')
         hosts_mod.DEEP_PROBE = False
         hosts_mod.resolve_identity(h5)
         assert h5.model == '' and h5.display_model() == '手机/平板（随机 MAC，推测）'
@@ -234,7 +240,7 @@ def test_identity_helpers():
         hosts_mod.http_probe = lambda ip, timeout=0.5: {}
         hosts_mod.ssh_probe = lambda ip, timeout=0.4: ''
         hosts_mod.tls_probe = lambda ip, timeout=0.8: {'vendor': 'Huawei（华为）', 'type_hint': '光猫/光网络设备'}
-        h6 = Host('192.168.1.50', '3e:4f:af:a8:e9:1d', '')
+        h6 = Host('192.168.1.50', '02:00:00:00:00:ab', '')
         hosts_mod.deep_identify(h6)
         assert h6.model == '' and h6.vendor == 'Huawei（华为）' and h6.type_hint == '光猫/光网络设备'
         # HTTP 页面只有登录框时给出类型提示而不是误当型号
@@ -250,7 +256,7 @@ def test_identity_helpers():
         hosts_mod.deep_identify(h8)
         assert h8.vendor == 'Huawei（华为）' and h8.type_hint == '光猫/光网络设备'
         assert h8.display_model() == 'Huawei（华为） 光猫/光网络设备（未公开型号）'
-        assert hosts_mod.lookup_vendor('04:ca:ed:e2:41:fb')[0].startswith('Huawei')
+        assert hosts_mod.lookup_vendor('04:ca:ed:00:00:01')[0].startswith('Huawei')
     finally:
         hosts_mod.ssdp_probe, hosts_mod.mdns_probe, hosts_mod.http_probe, hosts_mod.ssh_probe, hosts_mod.tls_probe = orig
         hosts_mod.DEEP_PROBE = False
