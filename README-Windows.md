@@ -3,6 +3,8 @@
 原版 Evil Limiter 只能在 Linux 上运行（依赖 `tc`、`iptables`、`sysctl`、`netifaces`、`curses`）。
 本目录是在原版 1.5.0 源码基础上的 **Windows 10/11 原生可运行版本**：内核数据面（ARP/NDP 欺骗 + 流量整形）改为纯用户态实现，界面、帮助、提示、表格全部汉化为中文。
 
+> 免责提示：仅限已授权网络使用；在适用法律允许的最大范围内，安装、使用本软件或使用本项目源代码所产生的一切后果由使用者自行承担，与本项目无关。详见 [DISCLAIMER.md](DISCLAIMER.md) 与 [LICENSE-EULA.txt](LICENSE-EULA.txt)。
+
 本轮重构做了三件事：
 
 1. **精简合并**：原版 18 个 Python 文件合并为 **6 个模块**（`console / net / hosts / core / menu / evillimiter`），删除空的子包层级，导入关系一目了然；
