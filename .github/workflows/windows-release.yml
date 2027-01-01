@@ -1,0 +1,79 @@
+name: Windows Test, Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check -r requirements.txt 'pyinstaller==6.22.3'
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress --limit-output
+
+      - name: Run offline tests
+        shell: pwsh
+        run: |
+          $tests = @(
+            'test_forwarder_offline.py',
+            'test_reliability_offline.py',
+            'test_interactive_offline.py',
+            'test_menu_offline.py',
+            'test_webui_offline.py'
+          )
+          foreach ($test in $tests) {
+            Write-Host "Running $test"
+            & python "tests\$test"
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }
+          }
+
+      - name: Build EXE and installer
+        shell: pwsh
+        run: .\build_windows.ps1 -Python python
+
+      - name: Create checksums
+        shell: pwsh
+        run: |
+          $setup = 'dist\EvilLimiter-1.5.0-Setup.exe'
+          $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  EvilLimiter-1.5.0-Setup.exe" | Set-Content -LiteralPath 'dist\SHA256SUMS.txt' -Encoding ascii
+          Get-Content -LiteralPath 'dist\SHA256SUMS.txt'
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/EvilLimiter-1.5.0-Setup.exe
+            dist/SHA256SUMS.txt
+            LICENSE-EULA.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: .github/release-body.md
+          files: |
+            dist/EvilLimiter-1.5.0-Setup.exe
+            dist/SHA256SUMS.txt
+            LICENSE-EULA.txt
+          fail_on_unmatched_files: true

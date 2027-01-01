@@ -1,0 +1,7 @@
+colorama
+netaddr
+tqdm
+scapy>=2.5
+terminaltables
+netifaces; platform_system != "Windows"
+pywebview>=6.1,<7

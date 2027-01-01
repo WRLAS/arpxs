@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="evil-token" content="__EVIL_TOKEN__">
+  <title>限速控制台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="限速控制台首页"><span class="mark">限</span><span>限速控制台</span></a>
+    <div class="net"><span id="netDot" class="dot"></span><span id="netName">正在读取网络</span></div>
+    <div class="top-actions">
+      <button id="scanButton" class="button quiet" type="button">重新扫描</button>
+      <button id="freeAllButton" class="button quiet danger" type="button">全部恢复</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="heading">
+      <div>
+        <p class="eyebrow">局域网设备</p>
+        <h1>选择一台设备</h1>
+        <p class="subtitle">这里只显示会影响操作的必要信息。</p>
+      </div>
+      <p id="summary" class="summary">正在连接本机服务…</p>
+    </section>
+
+    <section class="panel" aria-label="设备列表">
+      <div class="list-head"><span>设备</span><span>状态</span><span></span></div>
+      <div id="deviceList" class="device-list" aria-live="polite"></div>
+      <div id="emptyState" class="empty" hidden>
+        <strong>没有发现可显示的设备</strong>
+        <span>确认电脑已连接局域网，然后重新扫描。</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="deviceName">
+    <button id="closeDrawer" class="icon-button" type="button" aria-label="关闭">×</button>
+    <p class="eyebrow">设备控制</p>
+    <h2 id="deviceName">设备</h2>
+    <p id="deviceMeta" class="subtitle"></p>
+
+    <div class="state-card"><span>当前状态</span><strong id="deviceState">未限制</strong></div>
+
+    <section class="control-group">
+      <div class="label-row"><label for="rateInput">限速值</label><span>单位可写 kbit、mbit</span></div>
+      <div class="preset-row" id="presetRow">
+        <button type="button" class="preset" data-rate="512kbit">512K</button>
+        <button type="button" class="preset" data-rate="1mbit">1M</button>
+        <button type="button" class="preset" data-rate="5bit">5bit</button>
+      </div>
+      <input id="rateInput" class="input" value="512kbit" maxlength="24" autocomplete="off" spellcheck="false" aria-label="自定义限速值">
+      <div class="label-row"><label for="directionInput">作用方向</label></div>
+      <select id="directionInput" class="input">
+        <option value="b">上传和下载</option>
+        <option value="d">仅下载</option>
+        <option value="u">仅上传</option>
+      </select>
+      <button id="limitButton" class="button primary wide" type="button">应用限速</button>
+    </section>
+
+    <section class="control-group block-group">
+      <div class="label-row"><label for="secondsInput">临时断网</label><span>10–300 秒，自动恢复</span></div>
+      <div class="inline-control">
+        <input id="secondsInput" class="input" type="number" min="10" max="300" step="10" value="60" inputmode="numeric">
+        <button id="tempBlockButton" class="button" type="button">断网</button>
+      </div>
+      <button id="blockButton" class="button subtle danger-text wide" type="button">持续阻断，直到手动恢复</button>
+    </section>
+
+    <button id="freeButton" class="button restore wide" type="button">恢复这台设备</button>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
